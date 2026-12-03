@@ -621,6 +621,7 @@
     "theme_system": "System"
   },
   "nav": {
+    "field_coordination": "Field coordination",
     "volunteer_join": "Volunteer hub",
     "volunteer_dashboard": "My dashboard",
     "volunteer_profile": "My profile",

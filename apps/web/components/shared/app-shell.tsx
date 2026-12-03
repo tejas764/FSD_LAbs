@@ -141,6 +141,7 @@ const NAV_ITEMS: NavItem[] = [
   { key: "dashboard", href: "/dashboard", icon: LayoutDashboard, roles: ["VIEWER", "ANALYST", "ADMIN"] },
   { key: "report_damage", href: "/report", icon: Camera, roles: ["REPORTER"] },
   { key: "my_reports", href: "/my-reports", icon: ClipboardList, roles: ["REPORTER"] },
+  { key: "field_coordination", href: "/coordination/index.html", icon: BarChart3, roles: ["REPORTER", "VIEWER", "ANALYST", "ADMIN"] },
   { key: "offline_workspace", href: "/offline", icon: Radio, roles: ["REPORTER", "VIEWER", "ANALYST", "ADMIN"] },
   { key: "resources", href: "/resources", icon: Tent, roles: ["REPORTER"] },
   { key: "preparedness", href: "/preparedness", icon: ShieldCheck, roles: ["REPORTER"] },
@@ -162,9 +163,19 @@ const NAV_ITEMS: NavItem[] = [
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
-function WorkspaceNavLink({ href, active, children, ...props }: React.ComponentProps<typeof Link> & { active: boolean }) {
+function WorkspaceNavLink({ href, active, children, onClick, ...props }: React.ComponentProps<"a"> & { href: string; active: boolean }) {
   const { setOpenMobile } = useSidebar();
-  return <Link {...props} href={href} aria-current={active ? "page" : undefined} onClick={(event) => { props.onClick?.(event); setOpenMobile(false); }}>{children}</Link>;
+  const linkProps = {
+    ...props,
+    "aria-current": active ? "page" as const : undefined,
+    onClick(event: React.MouseEvent<HTMLAnchorElement>) {
+      onClick?.(event);
+      setOpenMobile(false);
+    },
+  };
+  // The field console is a static document with its own service-worker scope.
+  if (href === "/coordination/index.html") return <a href={href} {...linkProps}>{children}</a>;
+  return <Link href={href} {...linkProps}>{children}</Link>;
 }
 
 function getInitials(user: AppShellUser): string {

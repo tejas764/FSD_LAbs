@@ -609,6 +609,7 @@
     "days_ago": "{{count}}天前"
   },
   "nav": {
+    "field_coordination": "现场协调",
     "volunteer_join": "志愿者中心",
     "volunteer_dashboard": "我的工作台",
     "volunteer_profile": "我的资料",

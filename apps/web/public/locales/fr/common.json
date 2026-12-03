@@ -612,6 +612,7 @@
     "theme_system": "Système"
   },
   "nav": {
+    "field_coordination": "Coordination sur le terrain",
     "volunteer_join": "Bénévolat",
     "volunteer_dashboard": "Mon tableau de bord",
     "volunteer_profile": "Mon profil",

@@ -24,6 +24,7 @@ describe("registerServiceWorker", () => {
     const { registerServiceWorker } = await import("./register");
     registerServiceWorker();
     await vi.waitFor(() => expect(register).toHaveBeenCalledWith("/sw.js"));
+    await vi.waitFor(() => expect(register).toHaveBeenCalledWith("/coordination/sw.js"));
   });
 
   it("does not throw when window is undefined (SSR / Node)", async () => {

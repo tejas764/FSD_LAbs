@@ -28,6 +28,7 @@ const reporterKeys = [
   "reporter.success.returning_coverage",
   "reporter.success.follow_up_prompt",
   // Offline queue / sync
+  "nav.field_coordination",
   "sync.saved_locally",
   "sync.queued_with_count",
   "sync.syncing",

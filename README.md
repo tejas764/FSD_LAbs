@@ -11,6 +11,8 @@ API on port **4000**. Follow the root-level setup commands below. See the
 [integration and offline testing guide](docs/online-offline-integration.md) for
 shared storage, recovery packets, and production offline use.
 
+The **Lab 4 field coordination console** runs independently with `npm run lab4` at **http://localhost:8080/**. It also opens from **Field coordination** in the web app. The original incident register, rescue teams, supplies and shelters now share offline reporting, GPS drafts and Canvas field intelligence. See the [Lab 4 guide](docs/lab4-field-intelligence.md) for the personalized parameters, migration behavior and browser tests.
+
 Volunteer registration and sign-in are available at `/volunteer/register` and
 `/volunteer/login`, with the volunteer dashboard at `/volunteer` and the
 administrator coordination workspace at `/dashboard/volunteers`. See the

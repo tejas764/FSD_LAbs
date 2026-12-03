@@ -198,6 +198,7 @@ export function OfflineWorkspace() {
           <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t("field_workspace.title", { defaultValue: "Your offline field workspace" })}</h2>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">{t("field_workspace.description", { defaultValue: "Keep reports and field messages together on this device. Switch online to synchronize with CrisisMap, or continue locally when the network is unavailable." })}</p>
           <div className="mt-5 flex flex-wrap gap-2">
+            <Button asChild variant="outline"><a href="/coordination/index.html"><Radio aria-hidden="true" />{t("nav.field_coordination")}</a></Button>
             <Button asChild><Link href="/report"><ShieldAlert aria-hidden="true" />{t("field_workspace.new_report", { defaultValue: "Create a damage report" })}</Link></Button>
             <Button variant="outline" disabled={!connectivity.isOnline || connectivity.syncing} onClick={() => { void connectivity.syncNow(); }}>
               <RefreshCw aria-hidden="true" className={connectivity.syncing ? "animate-spin motion-reduce:animate-none" : ""} />

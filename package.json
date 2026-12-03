@@ -3,6 +3,8 @@
   "version": "0.3.0",
   "private": true,
   "scripts": {
+    "lab4": "node scripts/serve-coordination.mjs",
+    "test:lab4": "node --test scripts/coordination.test.mjs",
     "setup": "node scripts/workspace.mjs setup",
     "dev": "node scripts/workspace.mjs dev",
     "build": "node scripts/workspace.mjs build",

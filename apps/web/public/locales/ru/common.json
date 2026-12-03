@@ -610,6 +610,7 @@
     "days_ago": "{{count}} д назад"
   },
   "nav": {
+    "field_coordination": "Полевая координация",
     "volunteer_join": "Центр волонтёров",
     "volunteer_dashboard": "Моя панель",
     "volunteer_profile": "Мой профиль",

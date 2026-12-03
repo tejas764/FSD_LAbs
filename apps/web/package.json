@@ -12,6 +12,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:a11y": "vitest run --project a11y --reporter=verbose --passWithNoTests",
+    "test:coordination": "playwright test --config playwright.coordination.config.mjs",
     "test:e2e": "playwright test"
   },
   "dependencies": {

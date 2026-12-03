@@ -31,6 +31,9 @@ export function registerServiceWorker(swUrl = SW_URL): void {
       });
       // Activation never reloads a page: a draft or in-flight photo must survive updates.
       await registration.update?.();
+      // Precache the field console on the first visit to the community PWA.
+      // Its narrower scope also supports direct offline entry and standalone hosting.
+      if (swUrl === SW_URL) await navigator.serviceWorker.register("/coordination/sw.js");
     } catch {
       registrationStarted = false;
     }
