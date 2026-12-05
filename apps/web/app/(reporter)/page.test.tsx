@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "@testing-library/jest-dom";
 import { describe, it, expect, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -39,6 +39,26 @@ vi.mock("@/components/composed/crisis-selector", () => ({
 import LandingPage from "./page";
 
 describe("Reporter landing page", () => {
+  it("updates the displayed local date at midnight while the page is open", () => {
+    vi.useFakeTimers();
+    try {
+      const evening = new Date(2026, 0, 15, 23, 59, 59, 900);
+      const format = new Intl.DateTimeFormat(undefined, {
+        weekday: "long", month: "long", day: "numeric", year: "numeric",
+      });
+      vi.setSystemTime(evening);
+      render(<LandingPage />);
+      const label = screen.getByText(format.format(evening));
+      act(() => {
+        vi.advanceTimersByTime(200);
+      });
+      expect(label).toHaveTextContent(format.format(new Date(2026, 0, 16)));
+    } finally {
+      cleanup();
+      vi.useRealTimers();
+    }
+  });
+
   it("renders the map reporter view", () => {
     render(<LandingPage />);
     expect(screen.getByTestId("map-reporter-view")).toBeInTheDocument();

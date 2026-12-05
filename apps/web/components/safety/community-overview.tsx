@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { useTranslation } from "react-i18next";
 import {
   Activity,
@@ -36,6 +42,25 @@ import {
   SafetyPlanSchema,
 } from "@/lib/safety-plan";
 
+function subscribeToLocalDay(notify: () => void) {
+  let timer: number;
+  function scheduleMidnight() {
+    window.clearTimeout(timer);
+    const midnight = new Date().setHours(24, 0, 0, 0);
+    timer = window.setTimeout(refresh, midnight - Date.now());
+  }
+  function refresh() {
+    notify();
+    scheduleMidnight();
+  }
+  scheduleMidnight();
+  window.addEventListener("focus", refresh);
+  return () => {
+    window.clearTimeout(timer);
+    window.removeEventListener("focus", refresh);
+  };
+}
+
 export default function CommunityOverview() {
   const { t } = useTranslation();
   const connection = useConnectivity();
@@ -49,7 +74,20 @@ export default function CommunityOverview() {
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [total, setTotal] = useState<number | null>(null);
   const [live, setLive] = useState(false);
-  const [date, setDate] = useState("");
+  const localDay = useSyncExternalStore<number | null>(
+    subscribeToLocalDay,
+    () => new Date().setHours(0, 0, 0, 0),
+    () => null,
+  );
+  const date = useMemo(
+    () => localDay === null ? "" : new Intl.DateTimeFormat(undefined, {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+      year: "numeric",
+    }).format(localDay),
+    [localDay],
+  );
   const handleFeatures = useCallback(
     (items: ReportMapFeature[]) => setFeatures(items),
     [],
@@ -78,16 +116,6 @@ export default function CommunityOverview() {
     (plan.value.checked.length / CHECKLIST.length) * 100,
   );
 
-  useEffect(() => {
-    setDate(
-      new Intl.DateTimeFormat(undefined, {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-        year: "numeric",
-      }).format(new Date()),
-    );
-  }, []);
   useEffect(() => {
     let active = true;
     void apiClient.crises
