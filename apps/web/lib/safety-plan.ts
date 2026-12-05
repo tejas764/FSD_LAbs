@@ -92,6 +92,12 @@ export const ResourceSchema = z.object({
   name: z.string().trim().min(1).max(120),
   category: z.enum(RESOURCE_CATEGORIES),
   address: z.string().trim().min(1).max(300),
+  coordinates: z
+    .object({
+      latitude: z.number().min(-90).max(90),
+      longitude: z.number().min(-180).max(180),
+    })
+    .optional(),
   phone: z
     .string()
     .trim()
@@ -102,6 +108,7 @@ export const ResourceSchema = z.object({
   updatedAt: z.string().datetime(),
 });
 export type Resource = z.infer<typeof ResourceSchema>;
+export type ResourceCoordinates = NonNullable<Resource["coordinates"]>;
 export const ResourcesSchema = z.array(ResourceSchema).max(250);
 export const RESOURCES_KEY = "crisismap:resources:v1";
 

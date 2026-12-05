@@ -27,6 +27,11 @@ const reporterKeys = [
   "reporter.success.first_time_guidance",
   "reporter.success.returning_coverage",
   "reporter.success.follow_up_prompt",
+  "resource_location.optional_pin",
+  "resource_location.nearest_first",
+  "resource_location.sort_help",
+  "resource_location.distance",
+  "resource_location.denied",
   // Offline queue / sync
   "nav.field_coordination",
   "sync.saved_locally",

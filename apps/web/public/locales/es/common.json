@@ -1,6 +1,22 @@
 {
   "app_name": "CrisisMap",
   "language_label": "Idioma",
+  "resource_location": {
+    "optional_pin": "Coordenadas en el mapa (opcional)",
+    "latitude": "Latitud",
+    "longitude": "Longitud",
+    "starting_point": "Punto de partida",
+    "nearest_first": "Más cercanos primero",
+    "change_start": "Cambiar punto de partida",
+    "sort_help": "Usa tu ubicación o introduce un punto de partida para comparar distancias en línea recta. El punto de partida solo se usa mientras esta página está abierta.",
+    "apply": "Mostrar los lugares más cercanos",
+    "saved_order": "Usar el orden guardado",
+    "distance": "A unos {{distance}}",
+    "no_pin": "Sin coordenadas guardadas",
+    "captured": "Se han introducido las coordenadas del dispositivo.",
+    "denied": "Se ha denegado el acceso a la ubicación. Introduce las coordenadas manualmente.",
+    "unavailable": "El dispositivo no ha podido obtener la ubicación. Introduce las coordenadas manualmente."
+  },
   "language_native": {
     "ar": "العربية",
     "zh": "中文",

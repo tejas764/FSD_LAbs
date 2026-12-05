@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ArrowDownToLine,
   ArrowUpFromLine,
@@ -20,12 +21,19 @@ import {
 } from "lucide-react";
 import { useDeviceStore } from "@/hooks/use-device-store";
 import {
+  readResourceCoordinates,
+  ResourceCoordinateFields,
+  ResourceDistanceControl,
+} from "@/components/safety/resource-location";
+import { orderByDistance } from "@/lib/resource-distance";
+import {
   downloadText,
   RESOURCE_CATEGORIES,
   RESOURCES_KEY,
   ResourceSchema,
   ResourcesSchema,
   type Resource,
+  type ResourceCoordinates,
 } from "@/lib/safety-plan";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,10 +57,12 @@ const ICONS = {
 };
 
 export default function ResourcesPage() {
+  const { t, i18n } = useTranslation();
   const store = useDeviceStore(RESOURCES_KEY, ResourcesSchema, EMPTY_RESOURCES);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All resources");
   const [availableOnly, setAvailableOnly] = useState(false);
+  const [origin, setOrigin] = useState<ResourceCoordinates | null>(null);
   const [editor, setEditor] = useState<Resource | "new" | null>(null);
   const [removing, setRemoving] = useState<Resource | null>(null);
   const [error, setError] = useState("");
@@ -60,17 +70,32 @@ export default function ResourcesPage() {
   const [notice, setNotice] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
   const disabled = !store.ready || !!store.error;
-  const filtered = useMemo(
-    () =>
-      store.value.filter(
-        (resource) =>
-          (category === "All resources" || resource.category === category) &&
-          (!availableOnly || resource.availability === "Available") &&
-          [resource.name, resource.address, resource.notes].some((text) =>
-            text.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
-          ),
-      ),
-    [store.value, category, availableOnly, query],
+  const filtered = useMemo(() => {
+    const search = query.trim().toLocaleLowerCase();
+    const matches = store.value.filter(
+      (resource) =>
+        (category === "All resources" || resource.category === category) &&
+        (!availableOnly || resource.availability === "Available") &&
+        [resource.name, resource.address, resource.notes].some((text) =>
+          text.toLocaleLowerCase().includes(search),
+        ),
+    );
+    return orderByDistance(matches, origin);
+  }, [store.value, category, availableOnly, query, origin]);
+  const distanceFormats = useMemo(
+    () => ({
+      metres: new Intl.NumberFormat(i18n.language, {
+        style: "unit",
+        unit: "meter",
+        maximumFractionDigits: 0,
+      }),
+      kilometres: new Intl.NumberFormat(i18n.language, {
+        style: "unit",
+        unit: "kilometer",
+        maximumFractionDigits: 1,
+      }),
+    }),
+    [i18n.language],
   );
 
   function saveResource(event: React.FormEvent<HTMLFormElement>) {
@@ -78,6 +103,7 @@ export default function ResourcesPage() {
     const data = Object.fromEntries(new FormData(event.currentTarget));
     const parsed = ResourceSchema.safeParse({
       ...data,
+      coordinates: readResourceCoordinates(event.currentTarget),
       id: editor && editor !== "new" ? editor.id : crypto.randomUUID(),
       updatedAt: new Date().toISOString(),
     });
@@ -235,14 +261,19 @@ export default function ResourcesPage() {
             placeholder="Search by name, place, or notes…"
           />
         </div>
-        <label className="availability-filter">
-          <input
-            type="checkbox"
-            checked={availableOnly}
-            onChange={(event) => setAvailableOnly(event.target.checked)}
-          />
-          Available only
-        </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="availability-filter">
+            <input
+              type="checkbox"
+              checked={availableOnly}
+              onChange={(event) => setAvailableOnly(event.target.checked)}
+            />
+            Available only
+          </label>
+          {(origin || store.value.some((resource) => resource.coordinates)) && (
+            <ResourceDistanceControl origin={origin} onChange={setOrigin} />
+          )}
+        </div>
       </div>
       <div
         className="resource-categories"
@@ -270,8 +301,9 @@ export default function ResourcesPage() {
       </div>
       <div className="resource-results-heading">
         <h2>Your saved resources</h2>
-        <span>
+        <span role="status" className="text-end">
           {filtered.length} {filtered.length === 1 ? "place" : "places"}
+          {origin && <> · {t("resource_location.nearest_first")}</>}
         </span>
       </div>
       {!store.ready ? (
@@ -280,8 +312,12 @@ export default function ResourcesPage() {
         </div>
       ) : filtered.length ? (
         <div className="resource-grid">
-          {filtered.map((resource) => {
+          {filtered.map(({ resource, distanceKm }) => {
             const Icon = ICONS[resource.category];
+            const pin = resource.coordinates;
+            const mapQuery = pin
+              ? `${pin.latitude},${pin.longitude}`
+              : resource.address;
             return (
               <article
                 className="response-card resource-card"
@@ -306,6 +342,28 @@ export default function ResourcesPage() {
                   <MapPin aria-hidden="true" />
                   {resource.address}
                 </p>
+                {pin && (
+                  <p className="text-xs text-muted-foreground">
+                    <span className="sr-only">
+                      {t("map.coordinates_label")}{" "}
+                    </span>
+                    <bdi dir="ltr">
+                      {pin.latitude}, {pin.longitude}
+                    </bdi>
+                  </p>
+                )}
+                {origin && (
+                  <p className="mt-2 text-xs font-medium">
+                    {distanceKm === null
+                      ? t("resource_location.no_pin")
+                      : t("resource_location.distance", {
+                          distance:
+                            distanceKm < 1
+                              ? distanceFormats.metres.format(distanceKm * 1000)
+                              : distanceFormats.kilometres.format(distanceKm),
+                        })}
+                  </p>
+                )}
                 {resource.notes && (
                   <p className="resource-notes">{resource.notes}</p>
                 )}
@@ -314,7 +372,7 @@ export default function ResourcesPage() {
                 </p>
                 <div className="resource-card-actions">
                   <a
-                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(resource.address)}`}
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-link"
@@ -500,6 +558,9 @@ export default function ResourcesPage() {
                   defaultValue={editor === "new" ? "" : editor.phone}
                 />
               </div>
+              <ResourceCoordinateFields
+                initial={editor === "new" ? undefined : editor.coordinates}
+              />
               <div className="form-field">
                 <Label htmlFor="resource-notes">
                   Useful notes{" "}

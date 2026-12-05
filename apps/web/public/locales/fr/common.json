@@ -1,6 +1,22 @@
 {
   "app_name": "CrisisMap",
   "language_label": "Langue",
+  "resource_location": {
+    "optional_pin": "Coordonnées sur la carte (facultatives)",
+    "latitude": "Latitude",
+    "longitude": "Longitude",
+    "starting_point": "Point de départ",
+    "nearest_first": "Les plus proches d’abord",
+    "change_start": "Changer le point de départ",
+    "sort_help": "Utilisez votre position ou saisissez un point de départ pour comparer les distances à vol d’oiseau. Le point de départ est utilisé uniquement tant que cette page reste ouverte.",
+    "apply": "Afficher les lieux les plus proches",
+    "saved_order": "Rétablir l’ordre enregistré",
+    "distance": "À environ {{distance}}",
+    "no_pin": "Aucune coordonnée enregistrée",
+    "captured": "Les coordonnées de votre appareil ont été renseignées.",
+    "denied": "L’accès à votre position a été refusé. Saisissez les coordonnées manuellement.",
+    "unavailable": "Votre appareil n’a pas pu déterminer sa position. Saisissez les coordonnées manuellement."
+  },
   "language_native": {
     "ar": "العربية",
     "zh": "中文",

@@ -76,10 +76,17 @@ compact bottom navigation on phones.
 - `/preparedness`: an eight-item emergency kit checklist, a household meeting
   place, household notes, and emergency contacts with tap-to-call links. Download
   a text copy of the plan, including contacts and checklist status.
-- `/resources`: a personal directory of shelters, medical contacts, food/water
-  points, and supplies. Add, edit, remove, search, and filter entries; export or
-  import the directory as JSON. These are user-recorded places and availability,
-  not a verified public shelter feed. Map links open the saved address externally.
+- At `/resources`, save shelters, medical contacts, food and water points, and
+  supplies. You can search and filter the directory or transfer it as JSON.
+  Place details and availability come from the person who recorded them.
+  To pin a place, enter its latitude and longitude or use **Use my current
+  location** while at the site. Map links open the saved pin when available
+  and use the address for entries without a pin.
+- Once a place has a pin, select **Nearest first** and choose a starting point.
+  Distances are measured in a straight line on the device, including offline.
+  Entries without coordinates appear last. The starting point lasts for the
+  current page visit. **Change starting point** lets you choose a new point
+  or return to the saved order. Directory exports include saved place coordinates.
 - Safety check-ins are saved through the existing IndexedDB field-message queue.
   An assistance check-in creates an SOS record; it does not call emergency
   services or notify emergency contacts. The field workspace shows upload status.

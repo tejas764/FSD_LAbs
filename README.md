@@ -70,6 +70,7 @@ documents the evaluation tab at `/ai-logs` and its export scope.
 - **Scale-ready API** — validated for 250k and 500k dataset scenarios in tests and benchmark tooling
 - **Volunteer workspace** — registration, profile management, availability, eligible tasks, assignment responses, progress, completion reports, shifts, and safety check-ins
 - **Coordinator review** — administrator-controlled verification and approved volunteer hours
+- **Nearby resources** — save coordinates for shelters and supply points, then sort your directory by straight-line distance, even offline
 - **Evaluation request log** — original available user requests with search, copy, and complete JSON/text exports
 
 ---
@@ -89,7 +90,7 @@ documents the evaluation tab at `/ai-logs` and its export scope.
 ### 1. Prepare the workspace
 
 ```bash
-git clone --branch newversion https://github.com/tejas764/FSD_LAbs.git
+git clone --branch lab4 https://github.com/tejas764/FSD_LAbs.git
 cd FSD_LAbs
 npm run setup
 npm run infra:up

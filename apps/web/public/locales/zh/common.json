@@ -1,6 +1,22 @@
 {
   "app_name": "危机地图",
   "language_label": "语言",
+  "resource_location": {
+    "optional_pin": "地图坐标（选填）",
+    "latitude": "纬度",
+    "longitude": "经度",
+    "starting_point": "起点",
+    "nearest_first": "按距离从近到远",
+    "change_start": "更改起点",
+    "sort_help": "使用当前位置或输入起点坐标，即可比较直线距离。起点仅在此页面打开期间使用。",
+    "apply": "显示最近的地点",
+    "saved_order": "恢复已保存的顺序",
+    "distance": "相距约 {{distance}}",
+    "no_pin": "未保存坐标",
+    "captured": "已填入设备获取的坐标。",
+    "denied": "定位权限被拒绝。请手动输入坐标。",
+    "unavailable": "设备无法确定位置。请手动输入坐标。"
+  },
   "language_native": {
     "ar": "العربية",
     "zh": "中文",

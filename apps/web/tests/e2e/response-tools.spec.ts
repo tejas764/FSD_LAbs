@@ -197,6 +197,134 @@ test.describe("community response tools", () => {
     ).toBeVisible();
   });
 
+  test("sorts a mixed directory from a device location and restores saved order", async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(["geolocation"]);
+    await context.setGeolocation({ latitude: 0, longitude: 0 });
+    const places = [
+      { name: "Supply depot", availability: "Available" },
+      {
+        name: "East shelter",
+        availability: "Limited",
+        coordinates: { latitude: 0, longitude: 2 },
+      },
+      {
+        name: "Local hall",
+        availability: "Available",
+        coordinates: { latitude: 0, longitude: 0.01 },
+      },
+    ].map((place) => ({
+      id: crypto.randomUUID(),
+      address: "10 Hill Road",
+      category: "Shelter",
+      phone: "",
+      notes: "",
+      updatedAt: "2026-01-01T00:00:00.000Z",
+      ...place,
+    }));
+    await page.goto("/resources");
+    await page.getByLabel("Import resource directory").setInputFiles({
+      name: "directory.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(places)),
+    });
+    const names = page.locator(".resource-card h3");
+    const savedNames = places.map((place) => place.name);
+    await expect(names).toHaveText(savedNames);
+    const savedDirectory = () =>
+      page.evaluate(() => localStorage.getItem("crisismap:resources:v1"));
+    const before = await savedDirectory();
+    await expect(
+      page.getByRole("link", { name: "View on map" }).first(),
+    ).toHaveAttribute("href", /query=10%20Hill%20Road$/);
+
+    await page.getByRole("button", { name: "Nearest first" }).click();
+    const dialog = page.getByRole("dialog");
+    await page.setViewportSize({ width: 320, height: 740 });
+    await dialog
+      .getByRole("button", { name: "Use my current location" })
+      .click();
+    await expect(dialog.getByLabel("Latitude", { exact: true })).toHaveValue(
+      "0",
+    );
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await dialog.getByRole("button", { name: "Show nearest places" }).click();
+    await expect(names).toHaveText([
+      "Local hall",
+      "East shelter",
+      "Supply depot",
+    ]);
+    await expect(page.getByRole("status").filter({ hasText: "Nearest first" })).toContainText("3 places");
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBeLessThanOrEqual(320);
+    const nearest = page.getByRole("article").filter({ hasText: "Local hall" });
+    await expect(nearest).toContainText("About 1.1 km away");
+    await expect(
+      nearest.getByRole("link", { name: "View on map" }),
+    ).toHaveAttribute("href", /query=0%2C0.01$/);
+    await expect(page.getByRole("article").last()).toContainText(
+      "No coordinates saved",
+    );
+    await page.getByRole("button", { name: "Change starting point" }).click();
+    await dialog.getByLabel("Longitude", { exact: true }).fill("2");
+    await dialog.getByRole("button", { name: "Show nearest places" }).click();
+    await expect(names).toHaveText(["East shelter", "Local hall", "Supply depot"]);
+    await page.getByLabel("Available only").check();
+    await expect(names).toHaveText(["Local hall", "Supply depot"]);
+    await page.getByRole("button", { name: "Change starting point" }).click();
+    await dialog.getByRole("button", { name: "Use saved order" }).click();
+    await expect(names).toHaveText(["Supply depot", "Local hall"]);
+    expect(await savedDirectory()).toBe(before);
+  });
+
+  test("keeps manual pins usable when location access is denied", async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, "geolocation", {
+        configurable: true,
+        value: {
+          getCurrentPosition: (
+            _success: PositionCallback,
+            fail: PositionErrorCallback,
+          ) => fail({ code: 1 } as GeolocationPositionError),
+        },
+      });
+    });
+    await page.goto("/resources");
+    await page
+      .getByRole("button", { name: "Add a resource", exact: true })
+      .click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByLabel("Place or organisation name").fill("West hall");
+    await dialog.getByLabel("Address or location").fill("West Road");
+    await dialog
+      .getByRole("button", { name: "Use my current location" })
+      .click();
+    await expect(dialog.getByRole("alert")).toContainText(
+      "Enter the coordinates manually",
+    );
+    await dialog.getByLabel("Latitude", { exact: true }).fill("-12.5");
+    await dialog.getByRole("button", { name: "Save resource" }).click();
+    await expect(dialog.getByLabel("Longitude", { exact: true })).toBeFocused();
+    await dialog.getByLabel("Longitude", { exact: true }).fill("180");
+    await dialog.getByRole("button", { name: "Save resource" }).click();
+    await page.reload();
+    await page.getByRole("button", { name: "Edit West hall" }).click();
+    await expect(dialog.getByLabel("Latitude", { exact: true })).toHaveValue(
+      "-12.5",
+    );
+    await dialog.getByLabel("Latitude", { exact: true }).fill("");
+    await dialog.getByLabel("Longitude", { exact: true }).fill("");
+    await dialog.getByRole("button", { name: "Save resource" }).click();
+    await expect(
+      page.getByRole("link", { name: "View on map" }),
+    ).toHaveAttribute("href", /query=West%20Road$/);
+  });
+
   test("queues a safety check-in and keeps the dashboard responsive", async ({
     page,
   }) => {
@@ -359,11 +487,21 @@ test.describe("production offline access to planning tools", () => {
       .getByLabel("Place or organisation name")
       .fill("Offline test shelter");
     await dialog.getByLabel("Address or location").fill("Test location");
+    await dialog.getByLabel("Latitude", { exact: true }).fill("0");
+    await dialog.getByLabel("Longitude", { exact: true }).fill("0.002");
     await dialog.getByRole("button", { name: "Save resource" }).click();
     await page.reload({ waitUntil: "domcontentloaded" });
     await expect(
       page.getByRole("heading", { name: "Offline test shelter" }),
     ).toBeVisible();
+    await page.getByRole("button", { name: "Nearest first" }).click();
+    await dialog.getByLabel("Latitude", { exact: true }).fill("0");
+    await dialog.getByLabel("Longitude", { exact: true }).fill("0");
+    await dialog.getByRole("button", { name: "Show nearest places" }).click();
+    await expect(page.getByRole("article")).toContainText("About 222 m away");
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await expect(page.getByRole("button", { name: "Nearest first" })).toBeVisible();
+    await expect(page.getByRole("article")).not.toContainText("222 m");
     await context.setOffline(false);
   });
 });
